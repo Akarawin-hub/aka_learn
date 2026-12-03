@@ -25,7 +25,8 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+#exam-cart {
   outline: 3px solid blue;
   outline-offset: 3px;
 }
