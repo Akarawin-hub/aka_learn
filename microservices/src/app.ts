@@ -1,3 +1,4 @@
+import { authDemoRoutes } from "./auth";
 import { Elysia, t } from "elysia";
 import { getCatalogProducts } from "./catalog";
 
@@ -23,7 +24,7 @@ const CatalogValidationErrorSchema = t.Object({
   }),
 });
 
-export const app = new Elysia().get(
+export const app = new Elysia().use(authDemoRoutes).get(
   "/health",
   () => ({ status: "ok" as const }),
   {
