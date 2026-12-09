@@ -29,4 +29,4 @@ Status: PROPOSED — local teaching fixture only
 ถ้าล็อกอินแล้ว หน้าดูสินค้า (/product) ดูได้ทั้ง buyer และ admin
 
 แต่หน้าหลังบ้าน (/admin/audit) เข้าได้แค่ admin 
-ถ้าเป็น buyer จะโดนบล็อกด้วย 403 (FORBIDDEN) เพราะรู้ว่าเป็นใคร แต่ไม่มีสิทธิ์เข้าไป.
+ถ้าเป็น buyer จะโดนบล็อกด้วย 403 (FORBIDDEN) เพราะรู้ว่าเป็นใคร แต่ไม่มีสิทธิ์เข้าไป
