@@ -35,8 +35,8 @@ it('allows a buyer with a known session to view resources', async () => {
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({
     data: [
-      { id: 'res-201', code: 'ADP-USB-C-01', name: 'USB-C Adapter' },
-      { id: 'res-202', code: 'KBD-WL-02', name: 'Wireless Keyboard' },
+        { id: 'notebook', name: 'สมุดบันทึก', priceSatang: 12900, available: true },
+        { id: 'pen', name: 'ปากกาสีน้ำเงิน', priceSatang: 2500, available: false },
     ],
   });
 });

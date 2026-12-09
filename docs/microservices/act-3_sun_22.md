@@ -15,7 +15,7 @@ Actual result: completed successfully; Bun reported `3 packages installed [733.0
 
 Command: `bun test test/auth.test.ts`
 
-Actual result: 5 pass, 0 fail, 10 expect() calls. Passing cases: no cookie (401), unknown session (401), buyer resources (200), buyer admin audit (403), and admin admin audit (200).
+Actual result: 5 pass, 0 fail, 10 expect() calls. Passing cases: no cookie (401), unknown session (401), buyer resources (200), buyer admin audit (403), and admin audit (200).
 
 Command: `bun run check`
 
@@ -28,7 +28,7 @@ The development server reported: `Microservices starter listening at http://loca
 | Request | Expected | Actual |
 | --- | --- | --- |
 | `GET /api/v1/week7/demo/resources`, no cookie | 401 `UNAUTHENTICATED` | PASS — HTTP 401; `{"error":{"code":"UNAUTHENTICATED"}}` |
-| `GET /api/v1/week7/demo/resources`, buyer session | 200 resources | PASS — HTTP 200; `{"data":[{"id":"res-201","code":"ADP-USB-C-01","name":"USB-C Adapter"},{"id":"res-202","code":"KBD-WL-02","name":"Wireless Keyboard"}]}` |
+| `GET /api/v1/week7/demo/resources`, buyer session | 200 resources | PASS — HTTP 200; `{"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]}` |
 | `GET /api/v1/week7/demo/admin/audit`, buyer session | 403 `FORBIDDEN` | PASS — HTTP 403; `{"error":{"code":"FORBIDDEN"}}` |
 | `GET /api/v1/week7/demo/admin/audit`, admin session | 200 | PASS — HTTP 200; `{"data":{"allowed":true}}` |
 
@@ -42,5 +42,11 @@ The session tells the system who sent the request. A known buyer session is auth
 
 - Automated tests and project check: PASS, based on the command output above.
 - HTTP smoke cases: PASS, based on the observed status and response bodies above.
-- Checklist image `act-3_sun_22.webp`: omitted by student choice.
 - This record reports the observed demo only. The session IDs are training fixtures, not real credentials.
+
+## Re-verification after product fixture correction
+
+- `bun test test/auth.test.ts`: PASS — 5 tests, 0 failures, 10 expect() calls.
+- `bun run check`: PASS — lint and typecheck completed; 24 tests passed, 0 failed.
+- HTTP smoke tests after the fixture correction: no-cookie resources returned 401; buyer resources returned 200 with the notebook and pen fixture; buyer admin audit returned 403; admin audit returned 200 with `{"data":{"allowed":true}}`.
+- The verified resource body was `{"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]}`.
