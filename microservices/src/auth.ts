@@ -27,8 +27,8 @@ export const authDemoRoutes = new Elysia({ name: 'week7-auth-demo' })
 
     return {
       data: [
-        { id: 'notebook', name: 'สมุดบันทึก', priceSatang: 12900, available: true },
-        { id: 'pen', name: 'ปากกาสีน้ำเงิน', priceSatang: 2500, available: false },
+                    { id: 'notebook', name: 'สมุดบันทึก', priceSatang: 12900, available: true },
+      { id: 'pen', name: 'ปากกาสีน้ำเงิน', priceSatang: 2500, available: false },
       ],
     };
   })
