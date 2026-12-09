@@ -1,47 +1,16 @@
 # Week 7 Authentication Plan
 
-Status: Planned — expected behavior only; implementation and test results are not recorded here.
+สถานะ: PROPOSED — local teaching fixture only
 
-## Scope and session fixtures
+| Endpoint | Cookie / session | ผู้ใช้ / role | Status ที่คาด | Response body ที่คาด | ข้อมูลที่ห้ามคืน | เหตุผล |
+| --- | --- | --- | --- | --- | --- | --- |
+| GET /api/v1/week7/demo/resources | ไม่มี cookie | ไม่มี | 401 | {"error":{"code":"UNAUTHENTICATED"}} | รายการสินค้า | ยืนยันตัวตนไม่ได้ |
+| GET /api/v1/week7/demo/resources | unknown | ไม่มี | 401 | {"error":{"code":"UNAUTHENTICATED"}} | รายการสินค้า | ไม่พบ session ที่รู้จัก |
+| GET /api/v1/week7/demo/resources | week7-test-buyer | buyer-01 / buyer | 200 | {"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]} | ข้อมูล admin audit | buyer ที่ยืนยันตัวตนแล้วดูรายการสินค้าได้ |
+| GET /api/v1/week7/demo/resources | week7-test-admin | admin-01 / admin | 200 | {"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]} | ข้อมูล admin audit จาก endpoint นี้ | admin ที่ยืนยันตัวตนแล้วดูรายการสินค้าได้ |
+| GET /api/v1/week7/demo/admin/audit | ไม่มี cookie | ไม่มี | 401 | {"error":{"code":"UNAUTHENTICATED"}} | ข้อมูล admin audit | ยืนยันตัวตนไม่ได้ |
+| GET /api/v1/week7/demo/admin/audit | unknown | ไม่มี | 401 | {"error":{"code":"UNAUTHENTICATED"}} | ข้อมูล admin audit | ไม่พบ session ที่รู้จัก |
+| GET /api/v1/week7/demo/admin/audit | week7-test-buyer | buyer-01 / buyer | 403 | {"error":{"code":"FORBIDDEN"}} | ข้อมูล admin audit | ระบุตัวตนได้แล้ว แต่ role buyer ไม่มีสิทธิ์ |
+| GET /api/v1/week7/demo/admin/audit | week7-test-admin | admin-01 / admin | 200 | {"data":{"allowed":true}} | ข้อมูลอื่นนอกขอบเขต demo | admin มีสิทธิ์ดู audit demo |
 
-This plan covers these demo endpoints:
-
-- `GET /api/v1/week7/demo/resources`
-- `GET /api/v1/week7/demo/admin/audit`
-
-The demo reads the `demo_session` cookie. The following session IDs are training fixtures only, not real credentials:
-
-| Cookie value | User | Role |
-| --- | --- | --- |
-| No cookie | Unknown | Unknown |
-| `unknown` | Unknown | Unknown |
-| `week7-test-buyer` | `buyer-01` | `buyer` |
-| `week7-test-admin` | `admin-01` | `admin` |
-
-The server must resolve the session and role. Do not trust a role supplied by the client.
-
-## GET /api/v1/week7/demo/resources
-
-| Session case | Expected status | Expected response body | Data not to return |
-| --- | ---: | --- | --- |
-| No cookie | 401 | `{"error":{"code":"UNAUTHENTICATED"}}` | Resource list |
-| Unknown session | 401 | `{"error":{"code":"UNAUTHENTICATED"}}` | Resource list |
-| Known buyer session | 200 | `{"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]}` | Admin audit data |
-| Known admin session | 200 | `{"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]}` | Other internal data |
-
-## GET /api/v1/week7/demo/admin/audit
-
-| Session case | Expected status | Expected response body | Data not to return |
-| --- | ---: | --- | --- |
-| No cookie | 401 | `{"error":{"code":"UNAUTHENTICATED"}}` | Admin audit data |
-| Unknown session | 401 | `{"error":{"code":"UNAUTHENTICATED"}}` | Admin audit data |
-| Known buyer session | 403 | `{"error":{"code":"FORBIDDEN"}}` | `{"data":{"allowed":true}}` |
-| Known admin session | 200 | `{"data":{"allowed":true}}` | Other internal data |
-
-## Individual explanation
-
-A missing or unknown session means the system cannot identify the caller, so it returns 401 `UNAUTHENTICATED`. A buyer with a known session is authenticated, but does not have the admin role required for the audit route, so the route returns 403 `FORBIDDEN`. An admin with a known session is allowed, so the demo returns 200 when the request succeeds.
-
-## Verification status
-
-These are expected results for Act 1. They have not been verified against the implementation or HTTP responses yet. Record actual results during Act 3.
+ตัวอย่างข้างต้นเป็นผลที่คาดจากข้อเสนอเท่านั้น ไม่ใช่ผลรันจริง session ID เป็น fixture สำหรับสอนเท่านั้น ไม่ใช่ credential จริง

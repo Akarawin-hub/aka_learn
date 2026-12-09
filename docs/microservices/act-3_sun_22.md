@@ -1,52 +1,44 @@
-# Act 3 — Week 7 Authentication test record
+# Act 3 — บันทึกผลทดสอบ authentication และ authorization
 
-Student: Sun, 22
-Branch: `week7-microservice`
-Environment: Ubuntu 24.04 on WSL; Bun 1.4.2 (`744846f84`)
-Date: 2026-12-09
+ชื่อเล่น: Sun เลขที่: 22
 
-## Installation
+## คาดการณ์ก่อนทดสอบ
 
-Command: `bun install --frozen-lockfile`
+| Endpoint | Cookie / session | ผู้ใช้ / role | Status ที่คาด | เหตุผล |
+| --- | --- | --- | --- | --- |
+| GET /api/v1/week7/demo/resources | ไม่มี cookie | ไม่มี | 401 | ไม่มีข้อมูล session ให้ยืนยันตัวตน |
+| GET /api/v1/week7/demo/resources | unknown | ไม่มี | 401 | ไม่พบ session ที่รู้จัก |
+| GET /api/v1/week7/demo/resources | week7-test-buyer | buyer-01 / buyer | 200 | buyer ดูรายการสินค้าได้ |
+| GET /api/v1/week7/demo/resources | week7-test-admin | admin-01 / admin | 200 | admin ดูรายการสินค้าได้ |
+| GET /api/v1/week7/demo/admin/audit | ไม่มี cookie | ไม่มี | 401 | ไม่มีข้อมูล session ให้ยืนยันตัวตน |
+| GET /api/v1/week7/demo/admin/audit | unknown | ไม่มี | 401 | ไม่พบ session ที่รู้จัก |
+| GET /api/v1/week7/demo/admin/audit | week7-test-buyer | buyer-01 / buyer | 403 | buyer ไม่มีสิทธิ์ admin |
+| GET /api/v1/week7/demo/admin/audit | week7-test-admin | admin-01 / admin | 200 | admin มี role ที่อนุญาต |
 
-Actual result: completed successfully; Bun reported `3 packages installed [733.00ms]`.
+ผลข้างต้นเป็นการคาดการณ์ ไม่ใช่ผลรันจริง
 
-## Automated tests
+## ผลทดสอบจริง
 
-Command: `bun test test/auth.test.ts`
+| กรณีตรวจ | ผลที่คาด | ผลที่ตรวจจริง | สถานะ |
+| --- | --- | --- | --- |
+| ไม่มี cookie: resources | 401 และ UNAUTHENTICATED | HTTP 401; body: {"error":{"code":"UNAUTHENTICATED"}} | ผ่าน |
+| unknown session: resources | 401 และ UNAUTHENTICATED | automated test ผ่าน; body: {"error":{"code":"UNAUTHENTICATED"}} | ผ่าน |
+| buyer: resources | 200 และรายการสินค้าตาม contract | HTTP 200; body: {"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]} | ผ่าน |
+| buyer: admin audit | 403 และ FORBIDDEN; ไม่มีข้อมูล audit | HTTP 403; body: {"error":{"code":"FORBIDDEN"}}; ไม่มีข้อมูล audit | ผ่าน |
+| admin: admin audit | 200 และ data.allowed เป็น true | HTTP 200; body: {"data":{"allowed":true}} | ผ่าน |
+| bun test | auth tests ผ่าน | ชุดทดสอบทั้งหมด: 23 pass, 0 fail, 37 expect() calls; 23 tests across 5 files | ผ่าน |
+| bun run check | คำสั่งสำเร็จ | ESLint ผ่าน, tsc --noEmit ผ่าน, bun test ผ่าน (23 pass, 0 fail) | ผ่าน |
+| curl ไม่มี cookie: resources | 401 และ UNAUTHENTICATED | HTTP 401; body: {"error":{"code":"UNAUTHENTICATED"}} | ผ่าน |
+| curl buyer: resources | 200 และรายการสินค้าตาม contract | HTTP 200; body: {"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]} | ผ่าน |
+| curl buyer: admin audit | 403 และ FORBIDDEN; ไม่มีข้อมูล audit | HTTP 403; body: {"error":{"code":"FORBIDDEN"}}; ไม่มีข้อมูล audit | ผ่าน |
+| curl admin: admin audit | 200 และ data.allowed เป็น true | HTTP 200; body: {"data":{"allowed":true}} | ผ่าน |
 
-Actual result: 5 pass, 0 fail, 10 expect() calls. Passing cases: no cookie (401), unknown session (401), buyer resources (200), buyer admin audit (403), and admin audit (200).
+## บันทึกปัญหาและผลที่ตรวจ
 
-Command: `bun run check`
+ครั้งแรก bun run check พบ TS2322 ใน microservices/test/auth.test.ts บรรทัด 7 เพราะ TypeScript อนุมานชนิด headers เป็น union ที่อาจมี cookie: undefined ซึ่งใช้เป็น HeadersInit ไม่ได้ แก้โดยระบุชนิดตัวแปรเป็น HeadersInit แล้วรัน bun run check ซ้ำ ได้ผลสำเร็จ: ESLint, typecheck และ test ผ่าน
 
-Actual result: completed successfully. The script ran lint, typecheck, and the full Bun test suite. ESLint and `tsc --noEmit` completed; the suite reported 24 pass, 0 fail, 37 expect() calls across 5 files. The auth tests included the admin case and passed.
+Curl ตรวจซ้ำหลัง fixture เปลี่ยนกลับเป็นสมุดบันทึกและปากกา โดยเรียก server ที่พอร์ต 3000 จาก VS Code WSL terminal ผล status และ response body แสดงในตารางข้างต้น
 
-## HTTP smoke test
+## คำอธิบายรายบุคคล
 
-The development server reported: `Microservices starter listening at http://localhost:3000`.
-
-| Request | Expected | Actual |
-| --- | --- | --- |
-| `GET /api/v1/week7/demo/resources`, no cookie | 401 `UNAUTHENTICATED` | PASS — HTTP 401; `{"error":{"code":"UNAUTHENTICATED"}}` |
-| `GET /api/v1/week7/demo/resources`, buyer session | 200 resources | PASS — HTTP 200; `{"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]}` |
-| `GET /api/v1/week7/demo/admin/audit`, buyer session | 403 `FORBIDDEN` | PASS — HTTP 403; `{"error":{"code":"FORBIDDEN"}}` |
-| `GET /api/v1/week7/demo/admin/audit`, admin session | 200 | PASS — HTTP 200; `{"data":{"allowed":true}}` |
-
-The buyer and admin response bodies for admin audit were also checked separately with `curl -sS`.
-
-## Individual explanation
-
-The session tells the system who sent the request. A known buyer session is authenticated, but the buyer role does not have permission to view admin audit, so the route returns 403 and does not send audit data. A known admin session has that permission and receives 200. With no session or an unknown session, the system cannot identify the caller and returns 401.
-
-## Evidence status
-
-- Automated tests and project check: PASS, based on the command output above.
-- HTTP smoke cases: PASS, based on the observed status and response bodies above.
-- This record reports the observed demo only. The session IDs are training fixtures, not real credentials.
-
-## Re-verification after product fixture correction
-
-- `bun test test/auth.test.ts`: PASS — 5 tests, 0 failures, 10 expect() calls.
-- `bun run check`: PASS — lint and typecheck completed; 24 tests passed, 0 failed.
-- HTTP smoke tests after the fixture correction: no-cookie resources returned 401; buyer resources returned 200 with the notebook and pen fixture; buyer admin audit returned 403; admin audit returned 200 with `{"data":{"allowed":true}}`.
-- The verified resource body was `{"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]}`.
+derive() อ่าน cookie demo_session ของ request แล้วใช้ session ที่รู้จักเพื่อกำหนด currentUser ให้ route ใช้ต่อ ถ้าไม่มี session หรือ session ไม่รู้จัก ระบบระบุตัวผู้ใช้ไม่ได้ จึงตอบ 401 UNAUTHENTICATED เมื่อเป็น buyer ระบบอนุญาตให้ดูรายการสมุดและปากกา แต่ไม่มี role admin จึงเข้า admin audit ไม่ได้และตอบ 403 FORBIDDEN โดยไม่ส่งข้อมูล audit ส่วน admin ที่มี session ถูกต้องเข้าถึง audit demo ได้และได้รับ 200 พร้อม data.allowed: true

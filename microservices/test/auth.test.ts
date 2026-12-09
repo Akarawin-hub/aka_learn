@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { authDemoRoutes } from '../src/auth';
 
 function request(path: string, cookie?: string) {
-  const headers = cookie ? { cookie } : {};
+  const headers: HeadersInit = cookie ? { cookie } : {};
   return authDemoRoutes.handle(
     new Request('http://localhost' + path, { headers })
   );
