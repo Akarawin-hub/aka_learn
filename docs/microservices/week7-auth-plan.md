@@ -26,8 +26,8 @@ The server must resolve the session and role. Do not trust a role supplied by th
 | --- | ---: | --- | --- |
 | No cookie | 401 | `{"error":{"code":"UNAUTHENTICATED"}}` | Resource list |
 | Unknown session | 401 | `{"error":{"code":"UNAUTHENTICATED"}}` | Resource list |
-| Known buyer session | 200 | `{"data":[{"id":"res-201","code":"ADP-USB-C-01","name":"USB-C Adapter"},{"id":"res-202","code":"KBD-WL-02","name":"Wireless Keyboard"}]}` | Admin audit data |
-| Known admin session | 200 | `{"data":[{"id":"res-201","code":"ADP-USB-C-01","name":"USB-C Adapter"},{"id":"res-202","code":"KBD-WL-02","name":"Wireless Keyboard"}]}` | Other internal data |
+| Known buyer session | 200 | `{"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]}` | Admin audit data |
+| Known admin session | 200 | `{"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]}` | Other internal data |
 
 ## GET /api/v1/week7/demo/admin/audit
 

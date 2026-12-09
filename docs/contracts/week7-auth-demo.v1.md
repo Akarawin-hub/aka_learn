@@ -14,8 +14,8 @@ The demo uses the `demo_session` cookie. The session IDs below are test fixtures
 | --- | --- | ---: | --- | --- |
 | No cookie | Unknown | 401 | `{"error":{"code":"UNAUTHENTICATED"}}` | Resource list |
 | `unknown` | Unknown | 401 | `{"error":{"code":"UNAUTHENTICATED"}}` | Resource list |
-| `week7-test-buyer` | buyer-01 / buyer | 200 | `{"data":[{"id":"res-201","code":"ADP-USB-C-01","name":"USB-C Adapter"},{"id":"res-202","code":"KBD-WL-02","name":"Wireless Keyboard"}]}` | Admin audit data |
-| `week7-test-admin` | admin-01 / admin | 200 | `{"data":[{"id":"res-201","code":"ADP-USB-C-01","name":"USB-C Adapter"},{"id":"res-202","code":"KBD-WL-02","name":"Wireless Keyboard"}]}` | Other internal data |
+| `week7-test-buyer` | buyer-01 / buyer | 200 | `{"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]}` | Admin audit data |
+| `week7-test-admin` | admin-01 / admin | 200 | `{"data":[{"id":"notebook","name":"สมุดบันทึก","priceSatang":12900,"available":true},{"id":"pen","name":"ปากกาสีน้ำเงิน","priceSatang":2500,"available":false}]}` | Other internal data |
 
 ## GET /api/v1/week7/demo/admin/audit
 
