@@ -1,3 +1,4 @@
+/* global document, HTMLElement, Element, HTMLButtonElement, HTMLInputElement */
 // src/week4/cart.ts
 var products = [
   { id: "notebook", name: "สมุดบันทึก" },
