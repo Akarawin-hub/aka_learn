@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { placeWeek8Order } from "../../lib/api/week9OrdersClient";
   import { week8Catalog } from "../../lib/week8/mockCatalog";
 
   type OrderResponse = {
@@ -38,6 +39,17 @@
     );
   }
 
+  function httpErrorMessage(body: unknown) {
+    if (typeof body !== "object" || body === null) {
+      return "ส่งคำสั่งซื้อไม่สำเร็จ";
+    }
+
+    const error = (body as { error?: { message?: unknown } }).error;
+    return typeof error?.message === "string"
+      ? error.message
+      : "ส่งคำสั่งซื้อไม่สำเร็จ";
+  }
+
   async function submitOrder(event: SubmitEvent) {
     event.preventDefault();
     if (isSubmitting) return;
@@ -67,57 +79,33 @@
     feedback = { kind: "pending", message: "กำลังส่งคำสั่งซื้อ" };
 
     try {
-      const response = await fetch("/api/week8/orders", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          productId,
-          quantity: parsedQuantity,
-        }),
+      const result = await placeWeek8Order({
+        productId,
+        quantity: parsedQuantity,
       });
 
-      let payload: unknown;
-      try {
-        payload = await response.json();
-      } catch {
+      if (result.kind === "network-error") {
         feedback = {
           kind: "error",
-          message: response.ok
-            ? "อ่านผลคำสั่งซื้อไม่ได้ กรุณาลองอีกครั้ง"
-            : `HTTP ${response.status}: ส่งคำสั่งซื้อไม่สำเร็จ`,
+          message: "เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง",
         };
-        return;
-      }
-
-      if (!response.ok) {
-        const error =
-          typeof payload === "object" && payload !== null
-            ? (payload as { error?: { message?: unknown } }).error
-            : undefined;
-        const message =
-          typeof error?.message === "string"
-            ? error.message
-            : "ส่งคำสั่งซื้อไม่สำเร็จ";
+      } else if (result.kind === "http-error") {
         feedback = {
           kind: "error",
-          message: `HTTP ${response.status}: ${message}`,
+          message: `HTTP ${result.status}: ${httpErrorMessage(result.body)}`,
         };
-        return;
-      }
-
-      if (!isOrderResponse(payload)) {
+      } else if (!isOrderResponse(result.body)) {
         feedback = {
           kind: "error",
           message: "ข้อมูลผลคำสั่งซื้อไม่ตรงรูปแบบ กรุณาลองอีกครั้ง",
         };
-        return;
+      } else {
+        feedback = { kind: "success", order: result.body };
       }
-
-      feedback = { kind: "success", order: payload };
     } catch {
       feedback = {
         kind: "error",
-        message: "เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง",
+        message: "ส่งคำสั่งซื้อไม่สำเร็จ กรุณาลองอีกครั้ง",
       };
     } finally {
       isSubmitting = false;
