@@ -1,49 +1,44 @@
 import { Elysia } from 'elysia';
 
-export type Role = 'buyer' | 'admin';
-
-export interface AuthUser {
+type DemoUser = {
   id: string;
-  role: Role;
-}
-
-// Session จำลองสำหรับฝึก (ห้ามใช้กับระบบจริง)
-const DEMO_SESSIONS: Record<string, AuthUser> = {
-  'week7-test-buyer': { id: 'buyer-01', role: 'buyer' },
-  'week7-test-admin': { id: 'admin-01', role: 'admin' },
+  role: 'buyer' | 'admin';
 };
 
-const DEMO_PRODUCTS = [
-    { id: 'notebook', name: 'สมุดบันทึก', priceSatang: 12900, available: true },
-    { id: 'pen', name: 'ปากกาสีน้ำเงิน', priceSatang: 2500, available: false },
-];
+const demoSessions = new Map<string, DemoUser>([
+  ['week7-test-buyer', { id: 'buyer-01', role: 'buyer' }],
+  ['week7-test-admin', { id: 'admin-01', role: 'admin' }],
+]);
 
-export const authPlugin = new Elysia({ name: 'week7-auth' })
-  // อ่าน cookie แล้วแนบ currentUser เข้าไปใน context
-  .derive(({ cookie }) => {
-    const sessionId = cookie?.session?.value as string | undefined;
-    const currentUser = sessionId ? DEMO_SESSIONS[sessionId] ?? null : null;
+export const authDemoRoutes = new Elysia({ name: 'week7-auth-demo' })
+  .derive(({ cookie: { demo_session } }) => {
+    const sessionId = demo_session?.value;
+    const currentUser =
+      typeof sessionId === 'string'
+        ? demoSessions.get(sessionId) ?? null
+        : null;
+
     return { currentUser };
   })
-  // Endpoint 1: ดูรายการ resources (ต้อง login: buyer และ admin เข้าได้)
-  .get('/api/v1/week7/demo/product', ({ currentUser, set }) => {
+  .get('/api/v1/week7/demo/resources', ({ currentUser, status }) => {
     if (!currentUser) {
-      set.status = 401;
-      return { error: { code: 'UNAUTHENTICATED' } };
+      return status(401, { error: { code: 'UNAUTHENTICATED' } });
     }
 
-    return { data: DEMO_PRODUCTS };
+    return {
+      data: [
+        { id: 'res-201', code: 'ADP-USB-C-01', name: 'USB-C Adapter' },
+        { id: 'res-202', code: 'KBD-WL-02', name: 'Wireless Keyboard' },
+      ],
+    };
   })
-  // Endpoint 2: ตรวจสิทธิ์ admin audit (ต้องเป็น admin เท่านั้น)
-  .get('/api/v1/week7/demo/admin/audit', ({ currentUser, set }) => {
+  .get('/api/v1/week7/demo/admin/audit', ({ currentUser, status }) => {
     if (!currentUser) {
-      set.status = 401;
-      return { error: { code: 'UNAUTHENTICATED' } };
+      return status(401, { error: { code: 'UNAUTHENTICATED' } });
     }
 
     if (currentUser.role !== 'admin') {
-      set.status = 403;
-      return { error: { code: 'FORBIDDEN' } };
+      return status(403, { error: { code: 'FORBIDDEN' } });
     }
 
     return { data: { allowed: true } };
